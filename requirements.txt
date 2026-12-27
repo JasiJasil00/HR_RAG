@@ -1,21 +1,23 @@
- python-dotenv
+    python-dotenv
 
- langchain
- langchain-core
- langchain-community
 
- ## LLM PROVIDER
+    # frmaework / technology for ai agents
+    langchain
+    langchain-core
+    langchain-community
 
- langchain-groq
- langchain-text-splitters
+    ## LLM PROVIDER
 
- ## vector store
+    langchain-groq
+    langchain-text-splitters
 
- faiss-cpu
+    ## vector store
 
- #notebook
- jupyter
- ipykernel
+    faiss-cpu
 
- # web app
- streamlit
+    #notebook
+    jupyter
+    ipykernel
+
+    # web app
+    streamlit
