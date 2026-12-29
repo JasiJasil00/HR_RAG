@@ -27,8 +27,10 @@ DATA_FILE_PATH = os.path.join("data", "hr_policy.txt")
 
 ## VECTOR STORE
 
-VECTOR_STORE_PATH = os.path.join("data", "fiass_index")
-
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
+QDRANT_URL = os.getenv("QDRANT_URL")
+QDRANT_COLLECTION_NAME = os.getenv("QDRANT_COLLECTION_NAME", "hr_policy")
+QDRANT_PORT = os.getenv("QDRANT_PORT", 443)
 
 ## MODELS
 # LLM AND EMBEDING MODEL

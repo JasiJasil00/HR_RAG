@@ -1,5 +1,8 @@
-import os
-from langchain_community.vectorstores import FAISS
+"""Step 4: store chunk embeddings in Qdrant Cloud so we can search them later."""
+
+from langchain_qdrant import QdrantVectorStore
+from qdrant_client import QdrantClient
+
 from hr_assistant import config
 from hr_assistant.embeddings import get_embeddings_model
 from hr_assistant.logger import get_logger
@@ -8,42 +11,59 @@ logger = get_logger(__name__)
 
 
 # build_vector_store
+
+
 def build_vector_store(chunks):
-    """Embed every chunkand build a searchable FAISS index in memory."""
-    logger.info("Building vector store from %d chunks.....", len(chunks))
-    vector_store = FAISS.from_documents(chunks, get_embeddings_model())
-    logger.info("FIASS index built in memory")
+    """Embed every chunk and upload it into a Qdrant Cloud collection."""
+    logger.info(
+        "Embedding %d chunk(s) and uploading to Qdrant collection '%s'...",
+        len(chunks),
+        config.QDRANT_COLLECTION_NAME,
+    )
+    embeddings_model = get_embeddings_model()
+    vector_store = QdrantVectorStore.from_documents(
+        chunks,
+        embedding=embeddings_model,
+        url=config.QDRANT_URL,
+        port=config.QDRANT_PORT,
+        api_key=config.QDRANT_API_KEY,
+        collection_name=config.QDRANT_COLLECTION_NAME,
+    )
+    logger.info("Uploaded to Qdrant collection '%s'", config.QDRANT_COLLECTION_NAME)
     return vector_store
 
 
-## save vector_store
-def save_vector_store(vector_store):
-    """Save the FAISS index to disk.
-    so we don't have to rebuild it every time."""
-    vector_store.save_local(config.VECTOR_STORE_PATH)
-    logger.info("FAISS index saved to '%s'", config.VECTOR_STORE_PATH)
-
-
 def load_vector_store():
-    """Load the FAISS index from disk."""
-    logger.info("Loading FAISS index from '%s'", config.VECTOR_STORE_PATH)
-    if not os.path.exists(config.VECTOR_STORE_PATH):
-        raise FileNotFoundError(
-            f"Vector store not found at {config.VECTOR_STORE_PATH}. Please build it first."
-        )
-    return FAISS.load_local(
-        config.VECTOR_STORE_PATH,
-        get_embeddings_model(),
-        allow_dangerous_deserialization=True,
+    """Connect to a Qdrant Cloud collection that was already built before."""
+    logger.info(
+        "Connecting to existing Qdrant collection '%s'", config.QDRANT_COLLECTION_NAME
+    )
+    embeddings_model = get_embeddings_model()
+    return QdrantVectorStore.from_existing_collection(
+        embedding=embeddings_model,
+        url=config.QDRANT_URL,
+        port=config.QDRANT_PORT,
+        api_key=config.QDRANT_API_KEY,
+        collection_name=config.QDRANT_COLLECTION_NAME,
     )
 
 
 def vector_store_exists() -> bool:
-    """Check if the FAISS index exists on disk."""
-    return os.path.exists(os.path.join(config.VECTOR_STORE_PATH, "index.faiss"))
+    """Check if the Qdrant Cloud collection already exists."""
+    client = QdrantClient(
+        url=config.QDRANT_URL,
+        port=config.QDRANT_PORT,
+        api_key=config.QDRANT_API_KEY,
+        timeout=30,
+        prefer_grpc=False,
+        trust_env=False,
+        check_compatibility=False,
+    )
+    return client.collection_exists(config.QDRANT_COLLECTION_NAME)
 
 
 def get_retriever(vector_store, k: int = config.TOP_K_RESULTS):
-    """TURN a vector store into a retriever that returnsthe top-kmatching chunks."""
-    logger.info("Creating retriever with top-k=%d", k)
+    """Turn a vector store into a retriever
+    that returns the top-k matching chunks."""
+    logger.info("Creating retriever with top_k=%d", k)
     return vector_store.as_retriever(search_kwargs={"k": k})
