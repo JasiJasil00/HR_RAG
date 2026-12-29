@@ -1,3 +1,4 @@
 basicragenv
 .env
 data/fiass_index
+logs/

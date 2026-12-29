@@ -22,7 +22,7 @@ VECTOR_STORE_PATH = os.path.join("data", "fiass_index")
 ## MODELS
 # LLM AND EMBEDING MODEL
 LLM_MODEL_NAME = "openai/gpt-oss-120b"
-EMBEDDING_MODEL_NAME = "jina-embeddings-v5.1-omni-nano"
+EMBEDDING_MODEL_NAME = "jina-embeddings-v5.1-omni-small"
 
 ## CHUNK / TEXT SPLITTING CONFIG
 CHUNK_SIZE = 500
