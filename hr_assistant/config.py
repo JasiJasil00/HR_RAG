@@ -34,8 +34,16 @@ QDRANT_PORT = os.getenv("QDRANT_PORT", 443)
 
 ## MODELS
 # LLM AND EMBEDING MODEL
-LLM_MODEL_NAME = "openai/gpt-oss-120b"
+# LLM_MODEL_NAME = "openai/gpt-oss-120b"
 EMBEDDING_MODEL_NAME = "jina-embeddings-v5.1-omni-small"
+
+# gateway
+LITELLM_API_KEY = os.getenv("LITELLM_API_KEY")
+LITELLM_BASE_URL = os.getenv("LITELLM_BASE_URL", "http://localhost:4000")
+
+## MODELS
+
+LLM_MODEL_NAME = os.getenv("LLM_MODEL_NAME", "hrpolicy")
 
 ## CHUNK / TEXT SPLITTING CONFIG
 CHUNK_SIZE = 500
@@ -55,6 +63,10 @@ SYSTEM_PROMPT = (
 def check_api_keys() -> None:
     """Stop early with a clear message if a required API key is missing."""
     if not GROQ_API_KEY:
-        raise ValueError("Missing GROQ_API_KEY. Please add it to your .env file.")
+        raise ValueError("Missing GROQ_API_KEY")
+
+    if not LITELLM_API_KEY:
+        raise ValueError("Missing LITELLM_API_KEY")
+
     if not JINA_API_KEY:
-        raise ValueError("Missing JINA_API_KEY. Please add it to your .env file.")
+        raise ValueError("Missing JINA_API_KEY")

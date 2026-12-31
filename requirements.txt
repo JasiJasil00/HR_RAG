@@ -11,6 +11,10 @@
     langchain-groq
     langchain-text-splitters
 
+    ## gateway
+    langchain-openai
+    litellm[extra_proxy]
+
     ## vector store
 
     langchain-qdrant

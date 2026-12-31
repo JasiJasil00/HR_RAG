@@ -1,0 +1,57 @@
+model_list:
+  # --------------------------------------------------
+  # Load-balanced model group: hrpolicy
+  # --------------------------------------------------
+
+  - model_name: hrpolicy
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+
+  - model_name: hrpolicy
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+
+  - model_name: hrpolicy
+    litellm_params:
+      model: groq/qwen/qwen3.8-27b
+      api_key: os.environ/GROQ_API_KEY
+
+  # --------------------------------------------------
+  # Fallback model group
+  # --------------------------------------------------
+
+  - model_name: hrpolicy-fallback
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+
+# --------------------------------------------------
+# Router settings
+# --------------------------------------------------
+
+router_settings:
+  routing_strategy: least-busy
+  num_retries: 2
+
+  fallbacks:
+    - hrpolicy: ["hrpolicy-fallback"]
+
+# --------------------------------------------------
+# LiteLLM settings
+# --------------------------------------------------
+
+litellm_settings:
+  cache: true
+  cache_params:
+    type: local
+    ttl: 300
+
+# --------------------------------------------------
+# Authentication
+# --------------------------------------------------
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
